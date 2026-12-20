@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>Chấm Công Cá Nhân — Neon &amp; Âm Lịch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-1: #0c061b;
+      --bg-2: #1c0b38;
+      --accent-1: #ff2a85;
+      --accent-2: #7c3aed;
+      --accent-3: #00f5d4;
+      --accent-4: #ffbe0b;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.72);
+    }
+
+    body[data-theme="sunset"] {
+      --bg-1: #260715;
+      --bg-2: #471424;
+      --accent-1: #ff5400;
+      --accent-2: #ff0054;
+      --accent-3: #ffbd00;
+      --accent-4: #38bdf8;
+    }
+
+    body[data-theme="cyber"] {
+      --bg-1: #03111f;
+      --bg-2: #082740;
+      --accent-1: #00f5d4;
+      --accent-2: #00bbf9;
+      --accent-3: #f15bb5;
+      --accent-4: #fee440;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--accent-1) 42%, transparent), transparent 42%),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--accent-3) 34%, transparent), transparent 40%),
+        radial-gradient(circle at 50% 90%, color-mix(in srgb, var(--accent-2) 48%, transparent), transparent 52%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .glass-header {
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent-1) 34%, transparent),
+        color-mix(in srgb, var(--accent-2) 34%, transparent));
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff, var(--accent-3), var(--accent-4));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-ot {
+      background: linear-gradient(90deg, var(--accent-4), var(--accent-1));
+      color: #12091d;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-4) 45%, transparent);
+    }
+
+    .lunar-chip {
+      background: rgba(0, 245, 212, 0.14);
+      border: 1px solid rgba(0, 245, 212, 0.38);
+      color: var(--accent-3);
+    }
+
+    .kpi-c1 { background: linear-gradient(135deg, rgba(255, 42, 133, 0.34), rgba(124, 58, 237, 0.22)); }
+    .kpi-c2 { background: linear-gradient(135deg, rgba(0, 245, 212, 0.28), rgba(0, 187, 249, 0.2)); }
+    .kpi-c3 { background: linear-gradient(135deg, rgba(255, 190, 11, 0.3), rgba(255, 84, 0, 0.22)); }
+    .kpi-c4 { background: linear-gradient(135deg, rgba(124, 58, 237, 0.36), rgba(241, 91, 181, 0.24)); }
+
+    .btn-in {
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #061826;
+      box-shadow: 0 6px 20px rgba(0, 245, 212, 0.28);
+    }
+
+    .btn-out {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-1) 32%, transparent);
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .cal-day {
+      min-height: 58px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .cal-day:active { transform: scale(0.95); }
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-day.today {
+      border-color: var(--accent-3);
+      box-shadow: 0 0 0 1px var(--accent-3) inset;
+    }
+    .cal-day.has-log {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.36), rgba(0, 245, 212, 0.18));
+    }
+    .cal-day.selected {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav-bar {
+      background: rgba(12, 6, 27, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn.active {
+      color: #10071e;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-4));
+      font-weight: 800;
+    }
+
+    .toast {
+      transform: translateX(-50%) translateY(-100px);
+      transition: transform 0.25s ease;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .field-input {
+      background: rgba(10, 6, 24, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-3);
+    }
+  </style>
+</head>
+<body data-theme="neon">
+  <!-- Toast notification -->
+  <div id="toast" class="toast fixed top-4 left-1/2 z-[120] rounded-full border border-[var(--accent-3)] bg-[#140a29]/95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap">
+    Đã lưu
+  </div>
+
+  <div class="mx-auto w-full max-w-[540px] px-3.5 pt-4 pb-6">
+    <!-- Header -->
+    <header class="glass-header mb-3.5 flex items-center justify-between gap-2.5 rounded-3xl px-4 py-3.5">
+      <div class="min-w-0">
+        <div class="title-gradient text-lg font-extrabold tracking-tight">✦ Chấm Công Cá Nhân</div>
+        <div id="todayText" class="mt-0.5 text-xs text-white/75">Đang tải...</div>
+        <div id="lunarHeader" class="lunar-chip mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold">
+          Âm lịch: ...
+        </div>
+      </div>
+      <div class="badge-ot shrink-0 rounded-full px-3 py-1.5 text-xs font-extrabold">
+        OT 60k/h
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-pane space-y-3.5">
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <strong class="text-sm font-bold">Trạng thái hôm nay</strong>
+          <span id="statusPill" class="text-xs font-bold text-[var(--accent-3)]">Chưa vào ca</span>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="checkIn()" class="btn-in rounded-2xl py-3 px-3 text-sm font-bold active:scale-95 transition">
+            ⚡ Check-in
+          </button>
+          <button type="button" onclick="checkOut()" class="btn-out rounded-2xl py-3 px-3 text-sm font-bold active:scale-95 transition">
+            🌙 Check-out
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <strong class="text-sm font-bold">⏱️ Tăng ca hôm nay</strong>
+          <span id="homeOtPreview" class="text-xs sm:text-sm font-extrabold text-[var(--accent-4)]">0h · 0đ</span>
+        </div>
+        <div class="mt-2.5 grid grid-cols-4 gap-2">
+          <button type="button" onclick="addTodayOt(0.5)" class="btn-soft rounded-xl py-2.5 px-1.5 text-xs font-bold active:scale-95 transition">+0.5h</button>
+          <button type="button" onclick="addTodayOt(1)" class="btn-soft rounded-xl py-2.5 px-1.5 text-xs font-bold active:scale-95 transition">+1h</button>
+          <button type="button" onclick="addTodayOt(2)" class="btn-soft rounded-xl py-2.5 px-1.5 text-xs font-bold active:scale-95 transition">+2h</button>
+          <button type="button" onclick="setTodayOt(0)" class="btn-soft rounded-xl py-2.5 px-1.5 text-xs font-bold active:scale-95 transition">Xóa</button>
+        </div>
+        <div class="mt-2.5 flex items-center gap-2">
+          <input id="homeOtInput" type="number" step="0.5" min="0" placeholder="Số giờ OT (vd: 1.5)"
+            class="field-input w-full rounded-xl px-3 py-2.5 text-sm" />
+          <button type="button" onclick="applyHomeOt()" class="btn-in shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold active:scale-95 transition">
+            Lưu OT
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="kpi-c1 rounded-2xl border border-white/15 p-3.5">
+          <div class="text-xs text-white/75">Ngày công tháng</div>
+          <div id="kpiDays" class="mt-1 text-xl font-extrabold">0</div>
+        </div>
+        <div class="kpi-c2 rounded-2xl border border-white/15 p-3.5">
+          <div class="text-xs text-white/75">Giờ tăng ca</div>
+          <div id="kpiOtHours" class="mt-1 text-xl font-extrabold">0h</div>
+        </div>
+        <div class="kpi-c3 rounded-2xl border border-white/15 p-3.5">
+          <div class="text-xs text-white/75">Tiền OT (60k/h)</div>
+          <div id="kpiOtMoney" class="mt-1 text-xl font-extrabold break-words">0đ</div>
+        </div>
+        <div class="kpi-c4 rounded-2xl border border-white/15 p-3.5">
+          <div class="text-xs text-white/75">Tổng lương ước tính</div>
+          <div id="kpiTotal" class="mt-1 text-xl font-extrabold break-words">0đ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORY -->
+    <section id="tab-history" class="tab-pane hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-4">
+        <strong class="text-sm font-bold">Thêm / sửa nhanh ngày công</strong>
+        <label for="inpDate" class="mt-2.5 block text-xs text-white/75">Ngày (Dương lịch)</label>
+        <input id="inpDate" type="date" onchange="updateHistoryLunarPreview(); renderCalendar();"
+          class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm" />
+        <div id="historyLunarPreview" class="lunar-chip mt-2 mb-3 inline-block rounded-full px-2.5 py-1 text-xs font-bold">
+          Âm lịch: ...
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inpWork" class="block text-xs text-white/75">Công (0.5 / 1)</label>
+            <input id="inpWork" type="number" step="0.5" min="0" value="1"
+              class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="inpOt" class="block text-xs text-white/75">Giờ tăng ca</label>
+            <input id="inpOt" type="number" step="0.5" min="0" value="0"
+              class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+        <button type="button" onclick="saveManual()" class="btn-in mt-2 w-full rounded-2xl py-3 text-sm font-bold active:scale-95 transition">
+          💾 Lưu bản ghi
+        </button>
+      </div>
+
+      <!-- Interactive 7-column monthly calendar (Lunar ON TOP, Solar BELOW) -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <button type="button" onclick="shiftMonth(-1)" class="btn-soft rounded-xl px-3.5 py-1.5 text-sm font-bold active:scale-95 transition">‹</button>
+          <strong id="calMonthLabel" class="text-sm font-extrabold">Tháng ...</strong>
+          <button type="button" onclick="shiftMonth(1)" class="btn-soft rounded-xl px-3.5 py-1.5 text-sm font-bold active:scale-95 transition">›</button>
+        </div>
+        <div id="calDow" class="grid grid-cols-7 gap-1.5 text-center"></div>
+        <div id="calGrid" class="mt-1.5 grid grid-cols-7 gap-1.5 text-center"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4">
+        <strong class="text-sm font-bold">Danh sách chấm công</strong>
+        <div id="logList" class="mt-3 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATS -->
+    <section id="tab-stats" class="tab-pane hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-4">
+        <strong class="text-sm font-bold">Bảng kê tháng hiện tại</strong>
+        <p id="statsDetail" class="mt-2.5 text-sm leading-relaxed text-white/80"></p>
+        <div id="statsBars" class="mt-4 space-y-2.5"></div>
+        <button type="button" onclick="exportCSV()" class="btn-soft mt-4 w-full rounded-2xl py-3 text-sm font-bold active:scale-95 transition">
+          📊 Xuất báo cáo CSV (kèm Âm lịch)
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-pane hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-4">
+        <strong class="text-sm font-bold">Theme &amp; Cài đặt</strong>
+        <label for="themeSelect" class="mt-3 block text-xs text-white/75">Bảng màu</label>
+        <select id="themeSelect" onchange="changeTheme(this.value)" class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm">
+          <option value="neon">Neon Tím - Hồng - Ngọc</option>
+          <option value="sunset">Hoàng Hôn Cam - Đỏ - Vàng</option>
+          <option value="cyber">Cyber Xanh Băng - Hồng</option>
+        </select>
+
+        <label for="baseDailyInput" class="mt-2 block text-xs text-white/75">Lương cơ bản / ngày công (VNĐ)</label>
+        <input id="baseDailyInput" type="number" min="0" value="300000" onchange="saveSettings()"
+          class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm" />
+
+        <label for="otRateInput" class="mt-2 block text-xs text-white/75">Tiền tăng ca cố định / giờ (VNĐ)</label>
+        <input id="otRateInput" type="number" value="60000" readonly
+          class="field-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[var(--accent-4)] opacity-85" />
+
+        <div class="mt-3 grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="exportJSON()" class="btn-soft rounded-2xl py-3 text-sm font-bold active:scale-95 transition">
+            ⬇️ Sao lưu JSON
+          </button>
+          <button type="button" onclick="triggerImportJSON()" class="btn-soft rounded-2xl py-3 text-sm font-bold active:scale-95 transition">
+            ⬆️ Khôi phục JSON
+          </button>
+        </div>
+        <input id="importJsonInput" type="file" accept=".json,application/json" onchange="handleImportJSON(event)" class="hidden" />
+
+        <button type="button" onclick="openClearModal()" class="btn-out mt-2.5 w-full rounded-2xl py-3 text-sm font-bold active:scale-95 transition">
+          🗑️ Xóa toàn bộ dữ liệu
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="nav-bar fixed inset-x-0 bottom-0 z-50 px-2.5 pt-2">
+    <div class="mx-auto grid max-w-[540px] grid-cols-4 gap-1.5">
+      <button type="button" data-tab="home" onclick="switchTab('home', this)" class="nav-btn active rounded-xl py-2.5 px-1 text-xs text-white/75 transition">🏠 Home</button>
+      <button type="button" data-tab="history" onclick="switchTab('history', this)" class="nav-btn rounded-xl py-2.5 px-1 text-xs text-white/75 transition">📅 Lịch sử</button>
+      <button type="button" data-tab="stats" onclick="switchTab('stats', this)" class="nav-btn rounded-xl py-2.5 px-1 text-xs text-white/75 transition">📈 Thống kê</button>
+      <button type="button" data-tab="settings" onclick="switchTab('settings', this)" class="nav-btn rounded-xl py-2.5 px-1 text-xs text-white/75 transition">🎨 Cài đặt</button>
+    </div>
+  </nav>
+
+  <!-- Custom Confirmation Modal (no alert/confirm) -->
+  <div id="clearModal" class="modal-backdrop fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-[340px] rounded-3xl border border-white/20 bg-[#1a0b33] p-5 text-center shadow-2xl">
+      <div class="mb-2 text-3xl">⚠️</div>
+      <h3 class="text-base font-extrabold">Xóa toàn bộ dữ liệu?</h3>
+      <p class="mt-1.5 text-xs text-white/75">
+        Hành động này sẽ xóa lịch sử chấm công trên thiết bị. Bạn có thể khôi phục lại nếu đã sao lưu JSON.
+      </p>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeClearModal()" class="btn-soft rounded-2xl py-2.5 text-sm font-bold">Hủy</button>
+        <button type="button" onclick="confirmClearAll()" class="btn-out rounded-2xl py-2.5 text-sm font-bold">Xóa hết</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       HỒ NGỌC ĐỨC VIETNAMESE LUNAR CALENDAR ALGORITHM (UTC+7)
+       ========================================================== */
+    const PI = Math.PI;
+    const INT = x => Math.floor(x);
+
+    function jdFromDate(dd, mm, yy) {
+      const a = INT((14 - mm) / 12);
+      const y = yy + 4800 - a;
+      const m = mm + 12 * a - 3;
+      let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+      if (jd < 2299161) {
+        jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+      }
+      return jd;
+    }
+
+    function newMoon(k, timeZone = 7.0) {
+      const T = k / 1236.85;
+      const T2 = T * T;
+      const T3 = T2 * T;
+      const dr = PI / 180;
+      let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+      Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+      const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+      const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+      const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+      let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+      C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+      C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr) + 0.0104 * Math.sin(dr * 2 * F);
+      C1 = C1 - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+      C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M));
+      C1 = C1 - 0.0006 * Math.sin(dr * (2 * F + Mpr)) + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (Mpr + 2 * M));
+      const deltat = T < -11
+        ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000081 * T * T3
+        : -0.000278 + 0.000265 * T + 0.000262 * T2;
+      return INT(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
+    }
+
+    function sunLongitude(jdn, timeZone = 7.0) {
+      const T = (jdn - 2451545.0 - timeZone / 24) / 36525;
+      const T2 = T * T;
+      const dr = PI / 180;
+      const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+      const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+      DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+      let L = (L0 + DL) * dr;
+      L -= PI * 2 * INT(L / (PI * 2));
+      return INT((L / PI) * 6);
+    }
+
+    function getLunarMonth11(yy, timeZone = 7.0) {
+      const off = jdFromDate(31, 12, yy) - 2415021;
+      const k = INT(off / 29.530588853);
+      let nm = newMoon(k, timeZone);
+      if (sunLongitude(nm, timeZone) >= 9) nm = newMoon(k - 1, timeZone);
+      return nm;
+    }
+
+    function getLeapMonthOffset(a11, timeZone = 7.0) {
+      const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+      let last = 0;
+      let i = 1;
+      let arc = sunLongitude(newMoon(k + i, timeZone), timeZone);
+      do {
+        last = arc;
+        i++;
+        arc = sunLongitude(newMoon(k + i, timeZone), timeZone);
+      } while (arc !== last && i < 14);
+      return i - 1;
+    }
+
+    function solarToLunar(dd, mm, yy, timeZone = 7.0) {
+      const dayNumber = jdFromDate(dd, mm, yy);
+      const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+      let monthStart = newMoon(k + 1, timeZone);
+      if (monthStart > dayNumber) monthStart = newMoon(k, timeZone);
+      let a11 = getLunarMonth11(yy, timeZone);
+      let b11 = a11;
+      let lunarYear;
+      if (a11 >= monthStart) {
+        lunarYear = yy;
+        a11 = getLunarMonth11(yy - 1, timeZone);
+      } else {
+        lunarYear = yy + 1;
+        b11 = getLunarMonth11(yy + 1, timeZone);
+      }
+      const lunarDay = dayNumber - monthStart + 1;
+      const diff = INT((monthStart - a11) / 29);
+      let lunarLeap = 0;
+      let lunarMonth = diff + 11;
+      if (b11 - a11 > 365) {
+        const leapOff = getLeapMonthOffset(a11, timeZone);
+        if (diff >= leapOff) {
+          lunarMonth = diff + 10;
+          if (diff === leapOff) lunarLeap = 1;
+        }
+      }
+      if (lunarMonth > 12) lunarMonth -= 12;
+      if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+
+      const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+      const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+      const canChiDay = `${CAN[dayNumber % 10]} ${CHI[dayNumber % 12]}`;
+      const canChiYear = `${CAN[(lunarYear + 6) % 10]} ${CHI[(lunarYear + 8) % 12]}`;
+      const special = lunarDay === 1 ? ' (Mùng 1)' : lunarDay === 15 ? ' (Rằm)' : '';
+
+      return {
+        day: lunarDay,
+        month: lunarMonth,
+        year: lunarYear,
+        leap: lunarLeap,
+        short: `${lunarDay}/${lunarMonth}${lunarLeap ? 'N' : ''}${special}`,
+        full: `${lunarDay}/${lunarMonth}${lunarLeap ? ' (nhuận)' : ''} ${canChiYear} · Ngày ${canChiDay}${special}`
+      };
+    }
+
+    function lunarFromIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return solarToLunar(d, m, y);
+    }
+
+    /* ==========================================================
+       STATE, SEED DATA & PERSISTENCE
+       ========================================================== */
+    const OT_RATE = 60000;
+    const STORAGE_LOGS = 'cham_cong_neon_logs_v2';
+    const STORAGE_CFG = 'cham_cong_neon_cfg_v2';
+
+    const fmt = n => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + 'đ';
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildSeedLogs() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const maxDay = new Date(y, m, 0).getDate();
+      const mk = day => `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+
+      return {
+        [mk(2)]: { checkIn: '08:00', checkOut: '17:00', work: 1, ot: 0 },
+        [mk(4)]: { checkIn: '08:05', checkOut: '19:00', work: 1, ot: 2 },
+        [mk(7)]: { checkIn: '08:00', checkOut: '17:30', work: 1, ot: 0.5 },
+        [mk(10)]: { checkIn: '08:00', checkOut: '18:30', work: 1, ot: 1.5 },
+        [mk(14)]: { checkIn: '08:00', checkOut: '12:00', work: 0.5, ot: 0 },
+        [mk(17)]: { checkIn: '08:00', checkOut: '19:30', work: 1, ot: 2.5 }
+      };
+    }
+
+    let logs = {};
+    let cfg = { baseDaily: 300000, theme: 'neon' };
+
+    try {
+      const rawLogs = localStorage.getItem(STORAGE_LOGS);
+      if (rawLogs === null) {
+        logs = buildSeedLogs();
+        localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+      } else {
+        logs = JSON.parse(rawLogs || '{}');
+      }
+      cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}'));
+    } catch (err) {
+      console.error('Lỗi đọc localStorage:', err);
+      logs = buildSeedLogs();
+    }
+
+    let calCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let activeTab = 'home';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+      } catch (err) {
+        showToast('Không thể lưu dữ liệu!');
+      }
+      render();
+    }
+
+    function changeTheme(theme) {
+      cfg.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      showToast('Đã đổi theme: ' + theme.toUpperCase());
+    }
+
+    function saveSettings() {
+      const val = Math.max(0, Number(document.getElementById('baseDailyInput').value) || 0);
+      cfg.baseDaily = val;
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      render();
+      showToast('Đã lưu lương cơ bản');
+    }
+
+    /* ==========================================================
+       TIME-TRACKING & OT ACTIONS
+       ========================================================== */
+    function checkIn() {
+      const d = todayStr();
+      const now = new Date().toTimeString().slice(0, 5);
+      logs[d] = Object.assign({ work: 1, ot: 0 }, logs[d], { checkIn: now });
+      persist();
+      showToast('⚡ Check-in lúc ' + now);
+    }
+
+    function checkOut() {
+      const d = todayStr();
+      const now = new Date().toTimeString().slice(0, 5);
+      const cur = Object.assign({ work: 1, ot: 0 }, logs[d], { checkOut: now });
+      if (cur.checkIn) {
+        const [h1, m1] = cur.checkIn.split(':').map(Number);
+        const [h2, m2] = now.split(':').map(Number);
+        const hours = (h2 * 60 + m2 - (h1 * 60 + m1)) / 60;
+        if (hours > 8) cur.ot = Math.round((hours - 8) * 2) / 2;
+      }
+      logs[d] = cur;
+      persist();
+      showToast('🌙 Check-out lúc ' + now);
+    }
+
+    function setTodayOt(hours) {
+      const d = todayStr();
+      const clean = Math.max(0, Number(hours) || 0);
+      logs[d] = Object.assign({ work: 1, ot: 0 }, logs[d], { ot: clean });
+      persist();
+      showToast(`OT hôm nay: ${clean}h (${fmt(clean * OT_RATE)})`);
+    }
+
+    function addTodayOt(delta) {
+      const cur = Number(logs[todayStr()]?.ot || 0);
+      setTodayOt(Math.round((cur + delta) * 2) / 2);
+    }
+
+    function applyHomeOt() {
+      setTodayOt(document.getElementById('homeOtInput').value);
+    }
+
+    function updateHistoryLunarPreview() {
+      const d = document.getElementById('inpDate').value || todayStr();
+      document.getElementById('historyLunarPreview').textContent = 'Âm lịch: ' + lunarFromIso(d).full;
+    }
+
+    function saveManual() {
+      const d = document.getElementById('inpDate').value || todayStr();
+      const work = Math.max(0, Number(document.getElementById('inpWork').value) || 0);
+      const ot = Math.max(0, Number(document.getElementById('inpOt').value) || 0);
+      logs[d] = Object.assign({}, logs[d], { work, ot });
+      persist();
+      showToast('Đã lưu bản ghi ' + d);
+    }
+
+    /* ==========================================================
+       CALENDAR GRID (LUNAR ON TOP, SOLAR BELOW)
+       ========================================================== */
+    function shiftMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function selectCalendarDate(iso) {
+      document.getElementById('inpDate').value = iso;
+      const r = logs[iso] || {};
+      document.getElementById('inpWork').value = r.work ?? 1;
+      document.getElementById('inpOt').value = r.ot ?? 0;
+      updateHistoryLunarPreview();
+      renderCalendar();
+      showToast('Đã chọn ' + iso);
+    }
+
+    function renderCalendar() {
+      const dowEl = document.getElementById('calDow');
+      const gridEl = document.getElementById('calGrid');
+      const labelEl = document.getElementById('calMonthLabel');
+      if (!dowEl || !gridEl || !labelEl) return;
+
+      const dows = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+      dowEl.innerHTML = dows.map(d => `<div class="py-1 text-[11px] font-bold text-white/65">${d}</div>`).join('');
+
+      const y = calCursor.getFullYear();
+      const m = calCursor.getMonth();
+      labelEl.textContent = `Tháng ${m + 1}/${y}`;
+
+      const startOffset = (new Date(y, m, 1).getDay() + 6) % 7; // T2 = 0
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const selectedIso = document.getElementById('inpDate')?.value || todayStr();
+      const nowIso = todayStr();
+
+      gridEl.innerHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty rounded-xl';
+        gridEl.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const lunar = solarToLunar(day, m + 1, y);
+        const rec = logs[iso];
+        const hasLog = Boolean(rec && (Number(rec.work || 0) > 0 || Number(rec.ot || 0) > 0 || rec.checkIn));
+        const otVal = Number(rec?.ot || 0);
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = [
+          'cal-day flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 cursor-pointer',
+          iso === nowIso ? 'today' : '',
+          hasLog ? 'has-log' : '',
+          iso === selectedIso ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+
+        const lunarLabel = lunar.day === 1 ? `${lunar.day}/${lunar.month}` : String(lunar.day);
+        cell.innerHTML = `
+          <span class="text-[12px] font-extrabold leading-none text-[var(--accent-4)]">${lunarLabel}</span>
+          <span class="text-[10px] font-semibold leading-none text-white/80">${day}</span>
+          ${otVal > 0 ? `<span class="text-[9px] font-extrabold leading-none text-[var(--accent-3)]">+${otVal}h</span>` : ''}
+        `;
+        cell.addEventListener('click', () => selectCalendarDate(iso));
+        gridEl.appendChild(cell);
+      }
+    }
+
+    /* ==========================================================
+       NAVIGATION, EXPORT, IMPORT & CLEAR MODAL
+       ========================================================== */
+    function switchTab(name, btn) {
+      activeTab = name;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      if (btn) btn.classList.add('active');
+      if (name === 'history') renderCalendar();
+    }
+
+    function exportCSV() {
+      const rows = [['Ngay_Duong', 'Am_Lich', 'Vao', 'Ra', 'Cong', 'Gio_OT', 'Tien_OT_60k_h']];
+      Object.keys(logs).sort().forEach(d => {
+        const r = logs[d];
+        const l = lunarFromIso(d);
+        rows.push([d, `"${l.full}"`, r.checkIn || '', r.checkOut || '', r.work || 0, r.ot || 0, (r.ot || 0) * OT_RATE]);
+      });
+      const blob = new Blob(['\uFEFF' + rows.map(e => e.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cham-cong-am-lich.csv';
+      a.click();
+      showToast('Đã xuất CSV kèm Âm lịch');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ cfg, logs }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cham-cong-backup.json';
+      a.click();
+      showToast('Đã sao lưu JSON');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('importJsonInput').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed.logs && typeof parsed.logs === 'object') {
+            logs = parsed.logs;
+            localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+          }
+          if (parsed.cfg && typeof parsed.cfg === 'object') {
+            cfg = Object.assign(cfg, parsed.cfg);
+            localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+          }
+          render();
+          showToast('Đã khôi phục dữ liệu JSON');
+        } catch (err) {
+          showToast('File JSON không hợp lệ');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openClearModal() {
+      document.getElementById('clearModal').classList.add('open');
+    }
+
+    function closeClearModal() {
+      document.getElementById('clearModal').classList.remove('open');
+    }
+
+    function confirmClearAll() {
+      logs = {};
+      persist();
+      closeClearModal();
+      showToast('Đã xóa toàn bộ dữ liệu');
+    }
+
+    /* ==========================================================
+       RENDER
+       ========================================================== */
+    function render() {
+      document.body.setAttribute('data-theme', cfg.theme);
+      document.getElementById('themeSelect').value = cfg.theme;
+      document.getElementById('baseDailyInput').value = cfg.baseDaily;
+
+      const dStr = todayStr();
+      const now = new Date();
+      const lunarToday = lunarFromIso(dStr);
+      document.getElementById('todayText').textContent = now.toLocaleDateString('vi-VN', {
+        weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      document.getElementById('lunarHeader').textContent = 'Âm lịch: ' + lunarToday.full;
+
+      const inpDate = document.getElementById('inpDate');
+      if (!inpDate.value) inpDate.value = dStr;
+      updateHistoryLunarPreview();
+
+      const td = logs[dStr];
+      document.getElementById('statusPill').textContent =
+        td?.checkOut ? `Đã ra ca (${td.checkOut})` : td?.checkIn ? `Đang làm (từ ${td.checkIn})` : 'Chưa vào ca';
+
+      const todayOt = Number(td?.ot || 0);
+      document.getElementById('homeOtInput').value = todayOt || '';
+      document.getElementById('homeOtPreview').textContent = `${todayOt}h · ${fmt(todayOt * OT_RATE)}`;
+
+      const prefix = dStr.slice(0, 7);
+      let days = 0;
+      let otHours = 0;
+      const list = document.getElementById('logList');
+      list.innerHTML = '';
+
+      const keys = Object.keys(logs).sort().reverse();
+      if (keys.length === 0) {
+        list.innerHTML = `<div class="py-4 text-center text-xs text-white/60">Chưa có bản ghi nào. Chạm vào ô lịch để thêm.</div>`;
+      } else {
+        keys.forEach(d => {
+          const r = logs[d];
+          const l = lunarFromIso(d);
+          if (d.startsWith(prefix)) {
+            days += Number(r.work || 0);
+            otHours += Number(r.ot || 0);
+          }
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'flex w-full items-center justify-between gap-2 rounded-2xl border-l-4 border-[var(--accent-3)] bg-white/[0.06] px-3 py-2.5 text-left text-xs sm:text-sm hover:bg-white/[0.1] transition';
+          item.innerHTML = `
+            <div>
+              <strong class="font-bold">${d}</strong>
+              <span class="ml-1 text-xs font-semibold text-[var(--accent-3)]">(${l.short})</span>
+              <div class="text-xs text-white/65">${r.checkIn || '--:--'} → ${r.checkOut || '--:--'}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold">${r.work || 0} công</div>
+              <div class="text-xs font-semibold text-[var(--accent-4)]">OT: ${r.ot || 0}h (${fmt((r.ot || 0) * OT_RATE)})</div>
+            </div>
+          `;
+          item.addEventListener('click', () => {
+            selectCalendarDate(d);
+            switchTab('history', document.querySelector('.nav-btn[data-tab="history"]'));
+          });
+          list.appendChild(item);
+        });
+      }
+
+      const basePay = days * cfg.baseDaily;
+      const otPay = otHours * OT_RATE;
+      const totalPay = basePay + otPay;
+
+      document.getElementById('kpiDays').textContent = days;
+      document.getElementById('kpiOtHours').textContent = otHours + 'h';
+      document.getElementById('kpiOtMoney').textContent = fmt(otPay);
+      document.getElementById('kpiTotal').textContent = fmt(totalPay);
+
+      document.getElementById('statsDetail').innerHTML =
+        `Tháng Dương: <b>${prefix}</b><br>` +
+        `Âm lịch hôm nay: <b>${lunarToday.full}</b><br>` +
+        `Tổng công: <b>${days}</b> (${fmt(basePay)})<br>` +
+        `Tổng OT: <b>${otHours}h × 60.000đ = ${fmt(otPay)}</b><br>` +
+        `Thực nhận ước tính: <b>${fmt(totalPay)}</b>`;
+
+      const basePct = totalPay > 0 ? Math.round((basePay / totalPay) * 100) : 0;
+      const otPct = totalPay > 0 ? 100 - basePct : 0;
+      document.getElementById('statsBars').innerHTML = `
+        <div>
+          <div class="mb-1 flex justify-between text-xs"><span>Lương cơ bản</span><span>${basePct}%</span></div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div class="h-full rounded-full bg-[var(--accent-2)]" style="width:${basePct}%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="mb-1 flex justify-between text-xs"><span>Tiền tăng ca (60k/h)</span><span>${otPct}%</span></div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div class="h-full rounded-full bg-[var(--accent-3)]" style="width:${otPct}%"></div>
+          </div>
+        </div>
+      `;
+
+      renderCalendar();
+    }
+
+    render();
+  </script>
+</body>
+</html>
